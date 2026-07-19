@@ -52,6 +52,7 @@ jwt:
   expiration: ${JWT_EXPIRATION:86400000}
   prefix: Bearer
   header: Authorization
+  refresh-expiration: 604800000
 
 springdoc:
   api-docs:
