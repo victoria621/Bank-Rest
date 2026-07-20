@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -27,7 +28,7 @@ public class CardEntity {
     private String name;
 
     @Column(name = "expiration", nullable = false)
-    private String expiration;
+    private LocalDate expiration;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -41,5 +42,9 @@ public class CardEntity {
 
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private UserEntity user;
 
 }
