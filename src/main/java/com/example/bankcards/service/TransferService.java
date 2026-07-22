@@ -6,6 +6,9 @@ import com.example.bankcards.entity.CardEntity;
 import com.example.bankcards.entity.CardStatus;
 import com.example.bankcards.entity.TransferEntity;
 import com.example.bankcards.entity.UserEntity;
+import com.example.bankcards.exception.CardNotFoundException;
+import com.example.bankcards.exception.InsufficientBalanceException;
+import com.example.bankcards.exception.UnauthorizedAccessException;
 import com.example.bankcards.mapper.TransferMapper;
 import com.example.bankcards.repository.CardRepository;
 import com.example.bankcards.repository.TransferRepository;
@@ -27,17 +30,17 @@ public class TransferService {
     public TransferResponse transferBetweenMyCards(TransferRequest request, UserEntity currentUser) {
 
         CardEntity fromCard = cardRepository.findById(request.fromCardId())
-                .orElseThrow(() -> new RuntimeException("Card not found with id: " + request.fromCardId()));
+                .orElseThrow(() -> new CardNotFoundException("Card not found with id: " + request.fromCardId()));
 
         if (!fromCard.getUser().getId().equals(currentUser.getId())) {
-            throw new RuntimeException("You don't own this card: " + request.fromCardId());
+            throw new UnauthorizedAccessException("You don't own this card: " + request.fromCardId());
         }
 
         CardEntity toCard = cardRepository.findById(request.toCardId())
-                .orElseThrow(() -> new RuntimeException("Card not found with id: " + request.toCardId()));
+                .orElseThrow(() -> new CardNotFoundException("Card not found with id: " + request.toCardId()));
 
         if (!toCard.getUser().getId().equals(currentUser.getId())) {
-            throw new RuntimeException("You don't own this card: " + request.toCardId());
+            throw new UnauthorizedAccessException("You don't own this card: " + request.toCardId());
         }
 
         if (fromCard.getCardId().equals(toCard.getCardId())) {
@@ -49,7 +52,7 @@ public class TransferService {
         }
 
         if (fromCard.getBalance().compareTo(request.amount()) < 0) {
-            throw new RuntimeException("Insufficient balance on card: " + request.fromCardId());
+            throw new InsufficientBalanceException("Insufficient balance on card: " + request.fromCardId());
         }
 
         fromCard.setBalance(fromCard.getBalance().subtract(request.amount()));
@@ -74,5 +77,4 @@ public class TransferService {
 
         return transferMapper.toDto(savedTransfer);
     }
-
 }

@@ -3,6 +3,8 @@ package com.example.bankcards.service;
 import com.example.bankcards.dto.RegisterRequest;
 import com.example.bankcards.dto.UserResponse;
 import com.example.bankcards.entity.UserEntity;
+import com.example.bankcards.exception.UserAlreadyExistsException;
+import com.example.bankcards.exception.UserNotFoundException;
 import com.example.bankcards.mapper.UserMapper;
 import com.example.bankcards.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -25,10 +27,10 @@ public class UserService {
     public UserResponse createUser(RegisterRequest registerRequest) {
 
         if (userRepository.existsByEmail(registerRequest.email())) {
-            throw new IllegalArgumentException("Email already exists");
+            throw new UserAlreadyExistsException("Email already exists");
         }
         if (userRepository.existsByUsername(registerRequest.username())) {
-            throw new IllegalArgumentException("Username already exists");
+            throw new UserAlreadyExistsException("Username already exists");
         }
 
         UserEntity userEntity = userMapper.toEntity(registerRequest);
@@ -42,7 +44,7 @@ public class UserService {
 
     public UserResponse getUserById(Long id) {
         UserEntity user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
+                .orElseThrow(() -> new UserNotFoundException("User not found with id: " + id));
 
         return userMapper.toDto(user);
     }
@@ -54,7 +56,7 @@ public class UserService {
     @Transactional
     public void blockUser(Long userId) {
         UserEntity user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found with id: " + userId));
+                .orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
         user.setIsActive(false);
         userRepository.save(user);
     }
@@ -62,7 +64,7 @@ public class UserService {
     @Transactional
     public void activateUser(Long userId) {
         UserEntity user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found with id: " + userId));
+                .orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
 
         user.setIsActive(true);
         userRepository.save(user);
@@ -71,7 +73,7 @@ public class UserService {
     @Transactional
     public void deleteUser(Long userId) {
         if (!userRepository.existsById(userId)) {
-            throw new RuntimeException("User not found with id: " + userId);
+            throw new UserNotFoundException("User not found with id: " + userId);
         }
 
         userRepository.deleteById(userId);

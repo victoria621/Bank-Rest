@@ -4,13 +4,16 @@ import com.example.bankcards.dto.AuthResponse;
 import com.example.bankcards.dto.LoginRequest;
 import com.example.bankcards.dto.RegisterRequest;
 import com.example.bankcards.entity.UserEntity;
+import com.example.bankcards.exception.AuthenticationException;
+import com.example.bankcards.exception.UserAlreadyExistsException;
+import com.example.bankcards.exception.UserNotFoundException;
 import com.example.bankcards.mapper.UserMapper;
 import com.example.bankcards.repository.UserRepository;
 import com.example.bankcards.util.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,11 +32,11 @@ public class AuthService {
     public AuthResponse register(RegisterRequest request) {
 
         if (userRepository.existsByUsername(request.username())) {
-            throw new RuntimeException("Username already exists");
+            throw new UserAlreadyExistsException("Username already exists: " + request.username());
         }
 
         if (userRepository.existsByEmail(request.email())) {
-            throw new RuntimeException("Email already exists");
+            throw new UserAlreadyExistsException("Email already exists: " + request.email());
         }
 
         UserEntity user = userMapper.toEntity(request);
@@ -54,24 +57,28 @@ public class AuthService {
 
     @Transactional
     public AuthResponse login(LoginRequest request) {
-        Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        request.username(),
-                        request.password()
-                )
-        );
+        try {
+            authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(
+                            request.username(),
+                            request.password()
+                    )
+            );
 
-        UserEntity user = userRepository.findByUsername(request.username())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+            UserEntity user = userRepository.findByUsername(request.username())
+                    .orElseThrow(() -> new UserNotFoundException("User not found with username: " + request.username()));
 
-        String token = jwtUtil.generateAccessToken(user);
+            String token = jwtUtil.generateAccessToken(user);
 
-        return new AuthResponse(
-                token,
-                "Bearer",
-                user.getUsername(),
-                user.getRole(),
-                user.getId()
-        );
+            return new AuthResponse(
+                    token,
+                    "Bearer",
+                    user.getUsername(),
+                    user.getRole(),
+                    user.getId()
+            );
+        } catch (BadCredentialsException e) {
+            throw new AuthenticationException("Invalid username or password");
+        }
     }
 }

@@ -5,6 +5,8 @@ import com.example.bankcards.dto.CardResponse;
 import com.example.bankcards.entity.CardEntity;
 import com.example.bankcards.entity.CardStatus;
 import com.example.bankcards.entity.UserEntity;
+import com.example.bankcards.exception.CardNotFoundException;
+import com.example.bankcards.exception.UserNotFoundException;
 import com.example.bankcards.mapper.CardMapper;
 import com.example.bankcards.repository.CardRepository;
 import com.example.bankcards.repository.UserRepository;
@@ -56,7 +58,7 @@ public class CardService {
 
     public void blockCardByAdmin(Long cardId){
         CardEntity cardEntity = cardRepository.findById(cardId).orElseThrow(
-                () -> new RuntimeException("Card not found with id: " + cardId)
+                () -> new CardNotFoundException("Card not found with id: " + cardId)
         );
             cardEntity.setStatus(CardStatus.BLOCKED);
             cardRepository.save(cardEntity);
@@ -64,7 +66,7 @@ public class CardService {
 
     public void activateCardByAdmin(Long cardId){
         CardEntity cardEntity = cardRepository.findById(cardId).orElseThrow(
-                () -> new RuntimeException("Card not found with id: " + cardId)
+                () -> new CardNotFoundException("Card not found with id: " + cardId)
         );
         cardEntity.setStatus(CardStatus.ACTIVE);
         cardRepository.save(cardEntity);
@@ -73,7 +75,7 @@ public class CardService {
     @Transactional
     public void deleteCardByAdmin(Long cardId){
         CardEntity cardEntity = cardRepository.findById(cardId).orElseThrow(
-                () -> new RuntimeException("Card not found with id: " + cardId)
+                () -> new CardNotFoundException("Card not found with id: " + cardId)
         );
         cardRepository.delete(cardEntity);
     }
@@ -86,7 +88,7 @@ public class CardService {
     @Transactional
     public void blockMyCard(Long cardId,UserEntity user){
         CardEntity cardEntity = cardRepository.findByIdAndUser(cardId,user).orElseThrow(
-                () -> new RuntimeException("Card not found with id: " + cardId)
+                () -> new CardNotFoundException("Card not found with id: " + cardId)
         );
             cardEntity.setStatus(CardStatus.BLOCKED);
         cardRepository.save(cardEntity);
@@ -94,7 +96,7 @@ public class CardService {
 
     public BigDecimal getMyCardBalance(Long cardId,UserEntity user){
         CardEntity cardEntity = cardRepository.findByIdAndUser(cardId, user)
-                .orElseThrow(() -> new RuntimeException("Card not found or not owned"));
+                .orElseThrow(() -> new CardNotFoundException("Card not found or not owned"));
 
         return cardEntity.getBalance();
     }
@@ -102,7 +104,7 @@ public class CardService {
     @Transactional
     public CardResponse createCardForUser(CardRequest request, Long userId) {
         UserEntity user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
 
         return createCard(request, user);
     }
