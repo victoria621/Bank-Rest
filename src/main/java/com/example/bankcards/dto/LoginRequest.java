@@ -1,15 +1,15 @@
 package com.example.bankcards.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 
+@Schema(description = "Запрос на вход")
 public record LoginRequest(
-
-        @NotBlank
+        @Schema(description = "Имя пользователя", example = "john_doe")
+        @NotBlank(message = "Username is required")
         String username,
 
-        @NotBlank
-        @Size(min = 6)
+        @Schema(description = "Пароль", example = "password123")
+        @NotBlank(message = "Password is required")
         String password
-) {
-}
+) { }

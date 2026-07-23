@@ -4,6 +4,8 @@ import com.example.bankcards.dto.CardRequest;
 import com.example.bankcards.dto.CardResponse;
 import com.example.bankcards.entity.UserEntity;
 import com.example.bankcards.service.CardService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +22,8 @@ import java.math.BigDecimal;
 @RestController
 @RequestMapping("/api/cards")
 @RequiredArgsConstructor
+@Tag(name = "Cards", description = "Управление банковскими картами")
+@SecurityRequirement(name = "bearerAuth")
 public class CardController {
     private final CardService cardService;
     private static final Logger log = LoggerFactory.getLogger(CardController.class);

@@ -3,6 +3,8 @@
     import com.example.bankcards.dto.RegisterRequest;
     import com.example.bankcards.dto.UserResponse;
     import com.example.bankcards.service.UserService;
+    import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+    import io.swagger.v3.oas.annotations.tags.Tag;
     import lombok.RequiredArgsConstructor;
     import org.slf4j.Logger;
     import org.slf4j.LoggerFactory;
@@ -17,6 +19,8 @@
     @RestController
     @RequiredArgsConstructor
     @RequestMapping("/api/admin/users")
+    @Tag(name = "Admin Users", description = "Управление пользователями (только для ADMIN)")
+    @SecurityRequirement(name = "bearerAuth")
     public class UserController {
         private final UserService userService;
         private static final Logger logger = LoggerFactory.getLogger(UserController.class);
