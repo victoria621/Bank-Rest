@@ -1,0 +1,86 @@
+databaseChangeLog:
+  - changeSet:
+      id: 05-insert-test-data
+      author: bank-system
+      changes:
+        - insert:
+            tableName: users
+            columns:
+              - column: { name: username, value: "admin" }
+              - column: { name: email, value: "admin@bank.com" }
+              - column: { name: password, value: "$2a$10$yourHashedPasswordHere" }
+              - column: { name: full_name, value: "System Administrator" }
+              - column: { name: role, value: "ADMIN" }
+              - column: { name: is_active, value: true }
+        - insert:
+            tableName: users
+            columns:
+              - column: { name: username, value: "user1" }
+              - column: { name: email, value: "user1@bank.com" }
+              - column: { name: password, value: "$2a$10$yourHashedPasswordHere" }
+              - column: { name: full_name, value: "Test User One" }
+              - column: { name: role, value: "USER" }
+              - column: { name: is_active, value: true }
+        - insert:
+            tableName: users
+            columns:
+              - column: { name: username, value: "user2" }
+              - column: { name: email, value: "user2@bank.com" }
+              - column: { name: password, value: "$2a$10$yourHashedPasswordHere" }
+              - column: { name: full_name, value: "Test User Two" }
+              - column: { name: role, value: "USER" }
+              - column: { name: is_active, value: true }
+        - insert:
+            tableName: cards
+            columns:
+              - column: { name: user_id, value: 2 }
+              - column: { name: card_number, value: "encrypted_card_number_1" }
+              - column: { name: card_holder, value: "Test User One" }
+              - column: { name: expiry_date, value: "2026-12-31" }
+              - column: { name: cvv, value: "encrypted_cvv_1" }
+              - column: { name: status, value: "ACTIVE" }
+              - column: { name: balance, value: 1000.00 }
+        - insert:
+            tableName: cards
+            columns:
+              - column: { name: user_id, value: 2 }
+              - column: { name: card_number, value: "encrypted_card_number_2" }
+              - column: { name: card_holder, value: "Test User One" }
+              - column: { name: expiry_date, value: "2025-06-30" }
+              - column: { name: cvv, value: "encrypted_cvv_2" }
+              - column: { name: status, value: "ACTIVE" }
+              - column: { name: balance, value: 500.00 }
+        - insert:
+            tableName: cards
+            columns:
+              - column: { name: user_id, value: 3 }
+              - column: { name: card_number, value: "encrypted_card_number_3" }
+              - column: { name: card_holder, value: "Test User Two" }
+              - column: { name: expiry_date, value: "2024-12-31" }
+              - column: { name: cvv, value: "encrypted_cvv_3" }
+              - column: { name: status, value: "EXPIRED" }
+              - column: { name: balance, value: 200.00 }
+        - insert:
+            tableName: cards
+            columns:
+              - column: { name: user_id, value: 3 }
+              - column: { name: card_number, value: "encrypted_card_number_4" }
+              - column: { name: card_holder, value: "Test User Two" }
+              - column: { name: expiry_date, value: "2025-09-30" }
+              - column: { name: cvv, value: "encrypted_cvv_4" }
+              - column: { name: status, value: "BLOCKED" }
+              - column: { name: balance, value: 0.00 }
+        - insert:
+            tableName: transfers
+            columns:
+              - column: { name: from_card_id, value: 1 }
+              - column: { name: to_card_id, value: 2 }
+              - column: { name: amount, value: 100.00 }
+              - column: { name: description, value: "Test transfer 1" }
+        - insert:
+            tableName: transfers
+            columns:
+              - column: { name: from_card_id, value: 2 }
+              - column: { name: to_card_id, value: 1 }
+              - column: { name: amount, value: 50.00 }
+              - column: { name: description, value: "Test transfer 2" }
