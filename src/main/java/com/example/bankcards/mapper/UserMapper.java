@@ -8,13 +8,14 @@ import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring")
 public interface UserMapper {
-    UserResponse toDto(UserEntity user);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "role", constant = "USER")
     @Mapping(target = "isActive", constant = "true")
-    @Mapping(target = "createdAt", expression = "java(LocalDateTime.now())")
-    @Mapping(target = "updatedAt", expression = "java(LocalDateTime.now())")
+    @Mapping(target = "createdAt", expression = "java(java.time.LocalDateTime.now())")
+    @Mapping(target = "updatedAt", expression = "java(java.time.LocalDateTime.now())")
     @Mapping(target = "cards", ignore = true)
     UserEntity toEntity(RegisterRequest request);
+
+    UserResponse toDto(UserEntity user);
 }

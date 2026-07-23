@@ -68,10 +68,11 @@ springdoc:
     default-model-expand-depth: 2
     default-models-expand-depth: 2
     persist-authorization: true
-  packages-to-scan: com.bank.controller
+  packages-to-scan: com.example.bankcards.controller
   paths-to-match: /**
   show-actuator: false
   use-management-port: false
+
 
 logging:
   level:

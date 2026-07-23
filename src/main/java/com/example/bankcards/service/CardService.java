@@ -87,7 +87,7 @@ public class CardService {
 
     @Transactional
     public void blockMyCard(Long cardId,UserEntity user){
-        CardEntity cardEntity = cardRepository.findByIdAndUser(cardId,user).orElseThrow(
+        CardEntity cardEntity = cardRepository.findByCardIdAndUser(cardId,user).orElseThrow(
                 () -> new CardNotFoundException("Card not found with id: " + cardId)
         );
             cardEntity.setStatus(CardStatus.BLOCKED);
@@ -95,7 +95,7 @@ public class CardService {
     }
 
     public BigDecimal getMyCardBalance(Long cardId,UserEntity user){
-        CardEntity cardEntity = cardRepository.findByIdAndUser(cardId, user)
+        CardEntity cardEntity = cardRepository.findByCardIdAndUser(cardId, user)
                 .orElseThrow(() -> new CardNotFoundException("Card not found or not owned"));
 
         return cardEntity.getBalance();

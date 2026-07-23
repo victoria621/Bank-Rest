@@ -11,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -78,7 +79,7 @@ public class CardController {
     @GetMapping("/me")
     public ResponseEntity<Page<CardResponse>> getMyCards(
             @AuthenticationPrincipal UserEntity currentUser,
-            Pageable pageable
+            @PageableDefault(size = 10, sort = "createdAt") Pageable pageable
     ) {
         log.info("User getting their cards");
         return ResponseEntity.ok(cardService.getMyCards(pageable, currentUser));

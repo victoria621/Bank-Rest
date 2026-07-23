@@ -15,15 +15,6 @@ import java.util.Optional;
 public interface CardRepository extends JpaRepository<CardEntity, Long> {
     Page<CardEntity> findByUser(UserEntity user, Pageable pageable);
 
-    List<CardEntity> findByUser(UserEntity user);
+    Optional<CardEntity> findByCardIdAndUser(Long cardId, UserEntity user);
 
-    Optional<CardEntity> findByIdAndUser(Long id, UserEntity user);
-
-    boolean existsByCardNumber(String cardNumber);
-
-    Optional<CardEntity> findByCardNumber(String cardNumber);
-
-    List<CardEntity> findByStatus(CardStatus status);
-
-    List<CardEntity> findByUserAndStatus(UserEntity user, CardStatus status);
 }

@@ -1,1 +1,708 @@
-# Здесь будет OpenAPI описание всех доступных эндпоинтов и моделей данных.
+openapi: 3.0.1
+info:
+  title: Bank Card Management API
+  description: Система управления банковскими картами
+  contact:
+    name: Developer
+    email: dev@bank.com
+  license:
+    name: MIT
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080/api
+    description: Generated server url
+security:
+  - bearerAuth: []
+tags:
+  - name: Cards
+    description: Управление банковскими картами
+  - name: Admin Users
+    description: Управление пользователями (только для ADMIN)
+  - name: Authentication
+    description: Регистрация и вход в систему
+  - name: Transfers
+    description: Операции с переводами
+paths:
+  /api/transfer:
+    post:
+      tags:
+        - Transfers
+      operationId: transfer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransferRequest'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/TransferResponse'
+      security:
+        - bearerAuth: []
+  /api/cards/me:
+    get:
+      tags:
+        - Cards
+      operationId: getMyCards
+      parameters:
+        - name: pageable
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/Pageable'
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PageCardResponse'
+      security:
+        - bearerAuth: []
+    post:
+      tags:
+        - Cards
+      operationId: createCardForMe
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardRequest'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/CardResponse'
+      security:
+        - bearerAuth: []
+  /api/cards/admin:
+    post:
+      tags:
+        - Cards
+      operationId: createCardForUser
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardRequest'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/CardResponse'
+      security:
+        - bearerAuth: []
+  /api/auth/register:
+    post:
+      tags:
+        - Authentication
+      operationId: register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+  /api/auth/login:
+    post:
+      tags:
+        - Authentication
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+  /api/admin/users:
+    get:
+      tags:
+        - Admin Users
+      operationId: getAllUsers
+      parameters:
+        - name: pageable
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/Pageable'
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PageUserResponse'
+      security:
+        - bearerAuth: []
+    post:
+      tags:
+        - Admin Users
+      operationId: createUser
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+      security:
+        - bearerAuth: []
+  /api/cards/me/{cardId}/block:
+    patch:
+      tags:
+        - Cards
+      operationId: blockMyCard
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: OK
+      security:
+        - bearerAuth: []
+  /api/cards/admin/{cardId}/block:
+    patch:
+      tags:
+        - Cards
+      operationId: blockCard
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: OK
+      security:
+        - bearerAuth: []
+  /api/cards/admin/{cardId}/activate:
+    patch:
+      tags:
+        - Cards
+      operationId: activateCard
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: OK
+      security:
+        - bearerAuth: []
+  /api/admin/users/{userId}/block:
+    patch:
+      tags:
+        - Admin Users
+      operationId: blockUser
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: OK
+      security:
+        - bearerAuth: []
+  /api/admin/users/{userId}/activate:
+    patch:
+      tags:
+        - Admin Users
+      operationId: activateUser
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: OK
+      security:
+        - bearerAuth: []
+  /api/cards/me/{cardId}/balance:
+    get:
+      tags:
+        - Cards
+      operationId: getMyCardBalance
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: number
+      security:
+        - bearerAuth: []
+  /api/cards/admin/all:
+    get:
+      tags:
+        - Cards
+      operationId: getAllCard
+      parameters:
+        - name: pageable
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/Pageable'
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PageCardResponse'
+      security:
+        - bearerAuth: []
+  /api/admin/users/{userId}:
+    get:
+      tags:
+        - Admin Users
+      operationId: getUserById
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+      security:
+        - bearerAuth: []
+    delete:
+      tags:
+        - Admin Users
+      operationId: deleteUser
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: OK
+      security:
+        - bearerAuth: []
+  /api/cards/admin/{cardId}:
+    delete:
+      tags:
+        - Cards
+      operationId: deleteCard
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: OK
+      security:
+        - bearerAuth: []
+components:
+  schemas:
+    TransferRequest:
+      required:
+        - amount
+        - fromCardId
+        - toCardId
+      type: object
+      properties:
+        fromCardId:
+          type: integer
+          description: ID карты отправителя
+          format: int64
+          example: 1
+        toCardId:
+          type: integer
+          description: ID карты получателя
+          format: int64
+          example: 2
+        amount:
+          type: number
+          description: Сумма перевода
+          example: 100.5
+        description:
+          maxLength: 255
+          minLength: 0
+          type: string
+          description: Описание перевода
+          example: Оплата за ужин
+      description: Запрос на перевод между картами
+    TransferResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: ID перевода
+          format: int64
+          example: 1
+        fromCardNumber:
+          type: string
+          description: Номер карты отправителя (маскированный)
+          example: '**** **** **** 1234'
+        toCardNumber:
+          type: string
+          description: Номер карты получателя (маскированный)
+          example: '**** **** **** 5678'
+        amount:
+          type: number
+          description: Сумма перевода
+          example: 100.5
+        transferDate:
+          type: string
+          description: Дата перевода
+          format: date-time
+        status:
+          type: string
+          description: Статус перевода
+          example: SUCCESS
+          enum:
+            - SUCCESS
+            - FAILED
+            - PENDING
+            - CANCELLED
+        description:
+          type: string
+          description: Описание
+          example: Оплата за ужин
+      description: Ответ о переводе
+    CardRequest:
+      required:
+        - name
+        - userId
+      type: object
+      properties:
+        name:
+          pattern: "^[A-Za-z ]+$"
+          type: string
+          description: Имя владельца карты
+          example: John Doe
+        userId:
+          type: integer
+          description: ID пользователя (только для ADMIN)
+          format: int64
+          example: 1
+      description: Запрос на создание карты
+    CardResponse:
+      type: object
+      properties:
+        cardId:
+          type: integer
+          description: ID карты
+          format: int64
+          example: 1
+        number:
+          type: string
+          description: Номер карты (маскированный)
+          example: '**** **** **** 3456'
+        name:
+          type: string
+          description: Имя владельца
+          example: John Doe
+        expiration:
+          type: string
+          description: Срок действия
+          format: date
+          example: 2026-12-31
+        status:
+          type: string
+          description: Статус карты
+          example: ACTIVE
+          enum:
+            - ACTIVE
+            - BLOCKED
+            - EXPIRED
+        balance:
+          type: number
+          description: Баланс
+          example: 1000.5
+      description: Ответ с данными карты
+    RegisterRequest:
+      required:
+        - email
+        - fullName
+        - password
+        - username
+      type: object
+      properties:
+        username:
+          type: string
+          description: Имя пользователя
+          example: john_doe
+        password:
+          maxLength: 2147483647
+          minLength: 6
+          type: string
+          description: Пароль
+          example: password123
+        email:
+          type: string
+          description: Email
+          example: john@mail.com
+        fullName:
+          pattern: "^[A-Za-z ]+$"
+          type: string
+          description: Полное имя
+          example: John Doe
+      description: Запрос на регистрацию
+    AuthResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+          description: JWT токен
+          example: eyJhbGciOiJIUzI1NiIs...
+        tokenType:
+          type: string
+          description: Тип токена
+          example: Bearer
+        username:
+          type: string
+          description: Имя пользователя
+          example: john_doe
+        role:
+          type: string
+          description: Роль пользователя
+          example: USER
+          enum:
+            - USER
+            - ADMIN
+        userId:
+          type: integer
+          description: ID пользователя
+          format: int64
+          example: 1
+      description: Ответ после аутентификации
+    LoginRequest:
+      required:
+        - password
+        - username
+      type: object
+      properties:
+        username:
+          type: string
+          description: Имя пользователя
+          example: john_doe
+        password:
+          type: string
+          description: Пароль
+          example: password123
+      description: Запрос на вход
+    UserResponse:
+      type: object
+      properties:
+        userId:
+          type: integer
+          description: ID пользователя
+          format: int64
+          example: 1
+        username:
+          type: string
+          description: Имя пользователя
+          example: john_doe
+        email:
+          type: string
+          description: Email
+          example: john@mail.com
+        fullName:
+          type: string
+          description: Полное имя
+          example: John Doe
+        role:
+          type: string
+          description: Роль
+          example: USER
+          enum:
+            - USER
+            - ADMIN
+        isActive:
+          type: boolean
+          description: Активен ли пользователь
+          example: true
+        createdAt:
+          type: string
+          description: Дата создания
+          format: date-time
+      description: Ответ с данными пользователя
+    Pageable:
+      type: object
+      properties:
+        page:
+          minimum: 0
+          type: integer
+          format: int32
+        size:
+          minimum: 1
+          type: integer
+          format: int32
+        sort:
+          type: array
+          items:
+            type: string
+    PageCardResponse:
+      type: object
+      properties:
+        totalPages:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        size:
+          type: integer
+          format: int32
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/CardResponse'
+        number:
+          type: integer
+          format: int32
+        sort:
+          type: array
+          items:
+            $ref: '#/components/schemas/SortObject'
+        first:
+          type: boolean
+        last:
+          type: boolean
+        numberOfElements:
+          type: integer
+          format: int32
+        pageable:
+          $ref: '#/components/schemas/PageableObject'
+        empty:
+          type: boolean
+    PageableObject:
+      type: object
+      properties:
+        offset:
+          type: integer
+          format: int64
+        sort:
+          type: array
+          items:
+            $ref: '#/components/schemas/SortObject'
+        pageNumber:
+          type: integer
+          format: int32
+        pageSize:
+          type: integer
+          format: int32
+        paged:
+          type: boolean
+        unpaged:
+          type: boolean
+    SortObject:
+      type: object
+      properties:
+        direction:
+          type: string
+        nullHandling:
+          type: string
+        ascending:
+          type: boolean
+        property:
+          type: string
+        ignoreCase:
+          type: boolean
+    PageUserResponse:
+      type: object
+      properties:
+        totalPages:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        size:
+          type: integer
+          format: int32
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserResponse'
+        number:
+          type: integer
+          format: int32
+        sort:
+          type: array
+          items:
+            $ref: '#/components/schemas/SortObject'
+        first:
+          type: boolean
+        last:
+          type: boolean
+        numberOfElements:
+          type: integer
+          format: int32
+        pageable:
+          $ref: '#/components/schemas/PageableObject'
+        empty:
+          type: boolean
+  securitySchemes:
+    bearerAuth:
+      type: http
+      description: "Введите JWT токен: Bearer <token>"
+      name: bearerAuth
+      scheme: bearer
+      bearerFormat: JWT
